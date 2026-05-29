@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistem Deteksi Postur Duduk Ergonomi</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <svg class="icon-sprite" aria-hidden="true" focusable="false">
+    <symbol id="icon-chair" viewBox="0 0 24 24">
+      <path d="M7 4v7h8a3 3 0 0 1 3 3v6" />
+      <path d="M7 11v9" />
+      <path d="M7 14h8" />
+      <path d="M5 20h4" />
+      <path d="M16 20h4" />
+    </symbol>
+    <symbol id="icon-camera" viewBox="0 0 24 24">
+      <path d="M15 10l5-3v10l-5-3z" />
+      <rect x="3" y="6" width="12" height="12" rx="2" />
+    </symbol>
+    <symbol id="icon-upload" viewBox="0 0 24 24">
+      <path d="M12 16V4" />
+      <path d="M7 9l5-5 5 5" />
+      <path d="M5 20h14" />
+    </symbol>
+    <symbol id="icon-play" viewBox="0 0 24 24">
+      <path d="M8 5v14l11-7z" />
+    </symbol>
+    <symbol id="icon-stop" viewBox="0 0 24 24">
+      <rect x="6" y="6" width="12" height="12" rx="1" />
+    </symbol>
+    <symbol id="icon-chart" viewBox="0 0 24 24">
+      <path d="M4 19V5" />
+      <path d="M4 19h16" />
+      <path d="M8 16V9" />
+      <path d="M12 16V6" />
+      <path d="M16 16v-4" />
+    </symbol>
+    <symbol id="icon-ruler" viewBox="0 0 24 24">
+      <path d="M4 19L19 4l1 6-10 10z" />
+      <path d="M9 14l2 2" />
+      <path d="M12 11l2 2" />
+      <path d="M15 8l2 2" />
+    </symbol>
+    <symbol id="icon-target" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8" />
+      <circle cx="12" cy="12" r="3" />
+      <path d="M12 2v3" />
+      <path d="M12 19v3" />
+      <path d="M2 12h3" />
+      <path d="M19 12h3" />
+    </symbol>
+    <symbol id="icon-trend" viewBox="0 0 24 24">
+      <path d="M4 17l6-6 4 4 6-8" />
+      <path d="M14 7h6v6" />
+    </symbol>
+    <symbol id="icon-table" viewBox="0 0 24 24">
+      <rect x="4" y="5" width="16" height="14" rx="1" />
+      <path d="M4 10h16" />
+      <path d="M9 5v14" />
+      <path d="M15 5v14" />
+    </symbol>
+    <symbol id="icon-message" viewBox="0 0 24 24">
+      <path d="M5 6h14v9H8l-3 3z" />
+    </symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24">
+      <path d="M5 13l4 4L19 7" />
+    </symbol>
+    <symbol id="icon-x" viewBox="0 0 24 24">
+      <path d="M6 6l12 12" />
+      <path d="M18 6L6 18" />
+    </symbol>
+    <symbol id="icon-alert" viewBox="0 0 24 24">
+      <path d="M12 4l9 16H3z" />
+      <path d="M12 9v4" />
+      <path d="M12 17h.01" />
+    </symbol>
+    <symbol id="icon-live" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="4" />
+      <path d="M4 12a8 8 0 0 1 8-8" />
+      <path d="M20 12a8 8 0 0 1-8 8" />
+    </symbol>
+  </svg>
+
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand-block">
+        <div class="brand-mark"><svg class="icon"><use href="#icon-chair"></use></svg></div>
+        <div>
+          <h1>Sistem Deteksi Postur Duduk Ergonomi</h1>
+          <p>YOLOv8n-Pose Estimation · Analisis postur real-time</p>
+        </div>
+      </div>
+      <div class="header-metrics" aria-label="Ringkasan sistem">
+        <span>4 Keypoint</span>
+        <span>2 Kelas</span>
+        <span>Real-Time</span>
+      </div>
+    </header>
+
+    <main class="container">
+
+    <!-- TABS -->
+    <div class="tabs">
+      <button class="tab-btn active" data-mode="webcam"><svg class="icon"><use href="#icon-camera"></use></svg> Webcam Real-Time</button>
+      <button class="tab-btn" data-mode="upload"><svg class="icon"><use href="#icon-upload"></use></svg> Upload Gambar</button>
+    </div>
+
+    <!-- MODE WEBCAM -->
+    <div id="mode-webcam" class="mode-content active">
+      <div class="grid-2">
+
+        <section class="panel webcam-panel">
+          <div class="panel-header">
+            <div>
+              <h2><svg class="icon"><use href="#icon-camera"></use></svg> Live Webcam</h2>
+              <p>Streaming kamera dan overlay keypoint dari model.</p>
+            </div>
+            <span class="pill">Native Camera</span>
+          </div>
+
+          <div class="video-wrapper">
+            <video id="webcam" autoplay playsinline muted></video>
+            <canvas id="poseOverlay"></canvas>
+            <img id="annotated" />
+            <div id="status-overlay" class="status-overlay">Klik START untuk memulai</div>
+          </div>
+
+          <div class="camera-toolbar">
+            <div class="controls">
+              <button id="startBtn" class="btn btn-primary"><svg class="icon"><use href="#icon-play"></use></svg> START Webcam</button>
+              <button id="stopBtn" class="btn btn-danger" disabled><svg class="icon"><use href="#icon-stop"></use></svg> STOP</button>
+            </div>
+
+            <div class="settings">
+              <label>
+                <strong>Confidence</strong>
+                <span id="confValue">0.3</span>
+                <input type="range" id="confSlider" min="0.1" max="0.9" step="0.05" value="0.3">
+              </label>
+              <label>
+                <strong>Interval</strong>
+                <select id="intervalSelect">
+                  <option value="300">Cepat (300ms)</option>
+                  <option value="500" selected>Normal (500ms)</option>
+                  <option value="1000">Lambat (1000ms)</option>
+                </select>
+              </label>
+              <label>
+                <strong>Keypoint Conf</strong>
+                <select id="showKeypointConfidence">
+                  <option value="0" selected>0 - Sembunyikan</option>
+                  <option value="1">1 - Tampilkan</option>
+                </select>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <aside class="panel insight-panel">
+          <div class="panel-header compact">
+            <div>
+              <h2><svg class="icon"><use href="#icon-chart"></use></svg> Status Postur</h2>
+              <p>Keputusan akhir mengikuti kelas model.</p>
+            </div>
+          </div>
+
+          <div id="postureStatus" class="posture-status neutral">Menunggu deteksi...</div>
+          <div id="postureFeedback" class="feedback"><svg class="icon"><use href="#icon-message"></use></svg> Belum ada feedback</div>
+
+          <div class="stats">
+            <h3><svg class="icon"><use href="#icon-trend"></use></svg> Statistik Sesi</h3>
+            <div class="stats-grid">
+              <div class="stat-item">
+                <span class="stat-label">Total</span>
+                <span class="stat-value" id="statTotal">0</span>
+              </div>
+              <div class="stat-item good">
+                <span class="stat-label">Baik</span>
+                <span class="stat-value" id="statGood">0</span>
+              </div>
+              <div class="stat-item bad">
+                <span class="stat-label">Buruk</span>
+                <span class="stat-value" id="statBad">0</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-block">
+            <h2><svg class="icon"><use href="#icon-ruler"></use></svg> Sudut Tubuh</h2>
+            <div id="angleDetails">
+              <p class="empty-state">Sudut akan tampil saat deteksi berjalan</p>
+            </div>
+          </div>
+
+          <div id="keypointConfidencePanel" class="section-block">
+            <h2><svg class="icon"><use href="#icon-target"></use></svg> Confidence Keypoint</h2>
+            <div id="keypointDetails">
+              <p class="empty-state">Confidence keypoint akan tampil saat deteksi berjalan</p>
+            </div>
+          </div>
+        </aside>
+
+      </div>
+    </div>
+
+    <!-- MODE UPLOAD -->
+    <div id="mode-upload" class="mode-content">
+      <div class="panel upload-panel">
+        <div class="panel-header">
+          <div>
+            <h2><svg class="icon"><use href="#icon-upload"></use></svg> Upload Gambar untuk Deteksi</h2>
+            <p>Analisis satu gambar dengan model yang sama seperti webcam.</p>
+          </div>
+        </div>
+        <input type="file" id="fileInput" accept="image/*">
+        <div id="uploadResult"></div>
+      </div>
+    </div>
+
+    <!-- TABEL RANGE -->
+    <section class="panel reference-panel">
+      <div class="panel-header">
+        <div>
+          <h2><svg class="icon"><use href="#icon-table"></use></svg> Tabel Range Sudut Ergonomis</h2>
+          <p>Referensi pengukuran sudut yang ditampilkan sebagai analisis tambahan.</p>
+        </div>
+      </div>
+      <div id="rangeTable">Loading...</div>
+    </section>
+
+    </main>
+
+    <footer>
+      <p>© 2026 — Skripsi Nurazizah Zahra • Universitas Nusa Putra</p>
+    </footer>
+  </div>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
